@@ -1,7 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
-import { getGlobalStartContext } from '@tanstack/react-start';
 
 
 import { DefaultCatchBoundary } from './components/errors/DefaultCatchBoundary';
@@ -10,8 +9,13 @@ import { routeTree } from './routeTree.gen';
 
 
 export function getRouter() {
-  const queryClient = new QueryClient();
-  const ssrNonce = getGlobalStartContext()?.nonce;
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        experimental_prefetchInRender: true,
+      },
+    },
+  });
 
   const router = createRouter({
     routeTree,
@@ -21,7 +25,6 @@ export function getRouter() {
     defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: () => <NotFound />,
     scrollRestoration: true,
-    ...(ssrNonce && { ssr: { nonce: ssrNonce } }),
   });
 
   setupRouterSsrQueryIntegration({

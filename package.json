@@ -6,6 +6,9 @@
   "pnpm": {
     "executionEnv": {
       "nodeVersion": "22.20.0"
+    },
+    "patchedDependencies": {
+      "@tanstack/react-query": "patches/@tanstack__react-query.patch"
     }
   },
   "packageManager": "pnpm@9.15.9",
