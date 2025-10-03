@@ -38,7 +38,7 @@ const SuspendedComponent = () => {
     enabled: true,
     queryFn: waitFor4SecAndResolve,
   });
-
+  use(promise1);
   const {
     data: data2,
     promise: promise2,
