@@ -30,9 +30,8 @@ function Index() {
 const SuspendedComponent = () => {
   const {
     data: data1,
-    refetch,
+    promise: promise1,
     isFetching: isFetching1,
-    promise,
   } = useQuery({
     queryKey: ['q1'],
     staleTime: Infinity,
@@ -47,9 +46,9 @@ const SuspendedComponent = () => {
   } = useQuery({
     queryKey: ['q2'],
     staleTime: Infinity,
-    // works with:
+    // works, query starts immediately:
     // enabled: true,
-    // doesn't work with:
+    // doesn't work, component is not rerendered after pormise1 is resolved:
     enabled: Boolean(data1),
     queryFn: waitFor4SecAndResolve,
   });
