@@ -1,12 +1,12 @@
 diff --git a/build/modern/useBaseQuery.js b/build/modern/useBaseQuery.js
-index 187d0257c39034a244c82da9dc4450dc40b90965..c577acdf31db4d1c57a1c576e4cf65f1bb672fd5 100644
+index 187d0257c39034a244c82da9dc4450dc40b90965..b4410b6d5525317def4e3d2a86de7621af53d5ea 100644
 --- a/build/modern/useBaseQuery.js
 +++ b/build/modern/useBaseQuery.js
 @@ -29,6 +29,19 @@ function useBaseQuery(options, Observer, queryClient) {
    const errorResetBoundary = useQueryErrorResetBoundary();
    const client = useQueryClient(queryClient);
    const defaultedOptions = client.defaultQueryOptions(options);
-+  if (defaultedOptions.experimental_prefetchInRender && isServer && defaultedOptions.enabled) {
++  if (defaultedOptions.experimental_prefetchInRender && isServer && defaultedOptions.enabled !== false) {
 +    const cacheEntry = client.getQueryCache().get(defaultedOptions.queryHash);
 +    const promise = !cacheEntry ? (
 +      // Fetch immediately on render in order to ensure `.promise` is resolved even if the component is unmounted
