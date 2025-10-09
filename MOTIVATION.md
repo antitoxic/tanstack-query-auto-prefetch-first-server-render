@@ -4,7 +4,9 @@ Why our team is trying to enforce policiy within the company to forbid using `us
 
 2. `useSuspendQuery` provides `refetch` but calling refetch **does not trigger** the `<Suspense/>` boundary so even if we had a fallback handle the initial loading, now we need another internal loading inside of the component.  We want to solve that by having the promise from `useQuery` passed to `use` which will trigger again the Suspense.
 
-3. We see `useSuspendQueries` and `useSuspendQueries` as unnecessery API surface since we can achieve the same by having `useQuery` and now built-in `use` from react itself. So we want to minimize different ways of doing the same thing.
+3. We also want to be able to have dependant queries and wrap them in custom hooks. These custom hooks should be able to return a single promise. So that consumers of that hook can control composition for when to suspend and get the data.
+
+4. We see `useSuspendQueries` and `useSuspendQueries` as unnecessery API surface since we can achieve the same by having `useQuery` and now built-in `use` from react itself. So we want to minimize different ways of doing the same thing.
 
 The problem is showcased here: https://github.com/antitoxic/tanstack-query-auto-prefetch-first-server-render/blob/2282224ff7b5a4412a57856b2a63783626efa4b1/src/routes/index.tsx#L19-L45
 
