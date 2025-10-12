@@ -1,12 +1,18 @@
 diff --git a/build/modern/useBaseQuery.js b/build/modern/useBaseQuery.js
-index 187d0257c39034a244c82da9dc4450dc40b90965..b4410b6d5525317def4e3d2a86de7621af53d5ea 100644
+index 187d0257c39034a244c82da9dc4450dc40b90965..0f1b201440910629c3842d93d43d1bf1d9756fd8 100644
 --- a/build/modern/useBaseQuery.js
 +++ b/build/modern/useBaseQuery.js
-@@ -29,6 +29,19 @@ function useBaseQuery(options, Observer, queryClient) {
+@@ -29,6 +29,26 @@ function useBaseQuery(options, Observer, queryClient) {
    const errorResetBoundary = useQueryErrorResetBoundary();
    const client = useQueryClient(queryClient);
    const defaultedOptions = client.defaultQueryOptions(options);
-+  if (defaultedOptions.experimental_prefetchInRender && isServer && defaultedOptions.enabled !== false) {
++  const shouldPrefetch =  
++    defaultedOptions.experimental_prefetchInRender &&
++    isServer &&
++    (!('enabled' in defaultedOptions) || defaultedOptions.enabled) && 
++    (!('suspense' in defaultedOptions) || !defaultedOptions.suspense);
++
++  if (shouldPrefetch) {
 +    const cacheEntry = client.getQueryCache().get(defaultedOptions.queryHash);
 +    const promise = !cacheEntry ? (
 +      // Fetch immediately on render in order to ensure `.promise` is resolved even if the component is unmounted
@@ -16,6 +22,7 @@ index 187d0257c39034a244c82da9dc4450dc40b90965..b4410b6d5525317def4e3d2a86de7621
 +      client.getQueryCache().get(defaultedOptions.queryHash)?.promise
 +    );
 +    promise?.catch(noop).finally(() => {
++      console.log('finally Updating the result!!!!');
 +      observer.updateResult();
 +    });
 +  }

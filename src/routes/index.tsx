@@ -6,18 +6,6 @@ export const Route = createFileRoute('/')({
   component: Index,
 });
 
-
-
-const waitFor4SecAndResolve = () => {
-  return new Promise<string>((resolve) => {
-    console.log('starts 4 sec');
-    setTimeout(() => {
-      resolve('4 sec');
-      console.log('resolves 4 sec');
-    }, 4000);
-  });
-};
-
 function Index() {
   return <div>
     Index
@@ -28,43 +16,37 @@ function Index() {
 }
 
 const SuspendedComponent = () => {
-  const {
-    data: data1,
-    promise: promise1,
-    isFetching: isFetching1,
-  } = useQuery({
+  const { promise: promise1, data: data1 } = useQuery({
     queryKey: ['q1'],
     staleTime: Infinity,
     enabled: true,
-    queryFn: waitFor4SecAndResolve,
-  });
-  use(promise1);
-  const {
-    data: data2,
-    promise: promise2,
-    isFetching: isFetching2,
-  } = useQuery({
-    queryKey: ['q2'],
-    staleTime: Infinity,
-    // works, query starts immediately:
-    // enabled: true,
-    // doesn't work, component is not rerendered after pormise1 is resolved:
-    enabled: Boolean(data1),
-    queryFn: waitFor4SecAndResolve,
+    queryFn: () =>
+      new Promise((resolve) => {
+        setTimeout(() => {
+          resolve('q1 result');
+        }, 1000);
+      }),
   });
 
-  use(promise2);
+  const { promise: promise2 } = useQuery({
+    queryKey: ['q2', data1],
+    staleTime: Infinity,
+    enabled: Boolean(data1),
+    queryFn: () =>
+      new Promise((resolve) => {
+        setTimeout(() => {
+          resolve('q2 result + ' + data1!);
+        }, 1000);
+      }),
+  });
+
+  // THERE IS NO WAY to await "promise2" in use(...) — "promise2" being the second promise of dependant useQuery
+  use(promise2); // does not work since `use` block rerenders which means the second query never gets enabled
+  use(data1 ? promise2 : promise1); // causes hydration issue and duplicate request of the second query on both server & client
 
   return (
     <div>
-      <div>
-        <p>isFetching1: {isFetching1 ? 'true' : 'false'}</p>
-      </div>
-      <p>data1: {data1}</p>
-      <div>
-        <p>isFetching2: {isFetching2 ? 'true' : 'false'}</p>
-      </div>
-      <p>data2: {data2}</p>
+      Loaded
     </div>
   );
 };
