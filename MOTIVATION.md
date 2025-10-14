@@ -41,8 +41,7 @@ The only workaround gor dependent queries inside of a custom hook that needs to 
             if (!__isInitialized) {
               [
                 /**
-                 * There's a weird point where isFetching is true but isLoading
-                 * is false.
+                 * There's a weird point where isFetching is true but the promise is resolved so suspense is not triggered
                  */
                 isFetching1 && !isLoading1 ? new Promise(() => {}) : promise1,
                 isFetching2 && !isLoading2 ? new Promise(() => {}) : promise2,
